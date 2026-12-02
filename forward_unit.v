@@ -6,6 +6,7 @@ module forward_unit (
 input wire clk, rst
       input wire [4:0] IDEXRegisterRs, IDEXRegisterRt, MEMWBRegisterRd, EXMEMRegisterRd, //Instr 21:25, Instr 20:16, MemWriteReg from Memory & Writeback 4, FiveBitMuxOut from Execute 3
       input wire [1:0] EXMEMRegWrite, MEMWBRegWrite //WB Signals from EX/MEM Latch and MEM/WB Latch
+      output wire [1:0] ForwardA, ForwardB
 );
 
       if (EXMEMRegWrite and (EXMEMRegisterRd != 5'b00000) and (EXMEMRegisterRd == IDEXRegisterRs))
