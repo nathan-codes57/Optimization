@@ -4,21 +4,21 @@
 module forward_unit (
 
 input wire clk, rst
-      input wire [4:0] ID-EX-RegisterRs, ID-EX-RegisterRt, MEM-WB-RegWrite, EX-MEM-RegisterRd,
-      input wire [1:0] EX-MEM-RegWrite, MEM-WB-RegWrite
+      input wire [4:0] IDEXRegisterRs, IDEXRegisterRt, MEMWBRegisterRd, EXMEMRegisterRd, //Instr 21:25, Instr 20:16, MemWriteReg from Memory & Writeback 4, FiveBitMuxOut from Execute 3
+      input wire [1:0] EXMEMRegWrite, MEMWBRegWrite //WB Signals from EX/MEM Latch and MEM/WB Latch
 );
 
-      if (EX-MEM-RegWrite and (EX-MEM-RegisterRd != 4'b0000) and (EX-MEM-RegisterRd == ID-EX-RegisterRs))
+      if (EXMEMRegWrite and (EXMEMRegisterRd != 4'b0000) and (EXMEMRegisterRd == IDEXRegisterRs))
       assign ForwardA = 10;
 
-      if (EX-MEM-RegWrite and (EX-MEM-RegisterRd != 4'b0000) and (EX-MEM-RegisterRd == ID-EX-RegisterRt))
+      if (EXMEMRegWrite and (EXMEMRegisterRd != 4'b0000) and (EXMEMRegisterRd == IDEXRegisterRt))
       assign ForwardB = 10;
 
 //MEM Hazard
-      if (MEM-WB-RegWrite and (MEM-WB-RegisterRd != 4'b0000) and not((EX-MEM-RegWrite and (EX-MEM-RegisterRd) and (EX-MEM-RegisterRd != ID-EX-RegisterRs)) and (MEM-WB-RegisterRd == ID-EX-RegisterRs))
+      if (MEMWBRegWrite and (MEMWBRegisterRd != 4'b0000) and not((EXMEMRegWrite and (EXMEMRegisterRd) and (EXMEMRegisterRd != IDEXRegisterRs)) and (MEMWBRegisterRd == IDEXRegisterRs))
       assign ForwardA = 01;
 
-          if (MEM-WB-RegWrite and (MEM-WB-RegisterRd != 4'b000) and not(EX-MEM-RegWrite and (EX-MEM-RegisterRd) and (EX-MEM-RegisterRd != ID-EX-RegisterRt)) and (MEM-WB-RegisterRd == ID-EX-RegisterRt))
+          if (MEMWBRegWrite and (MEMWBRegisterRd != 4'b000) and not(EXMEMRegWrite and (EXMEMRegisterRd) and (EXMEMRegisterRd != IDEXRegisterRt)) and (MEMWBRegisterRd == IDEXRegisterRt))
       assign ForwardB = 01;
 
 endmodule
