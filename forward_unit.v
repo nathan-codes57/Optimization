@@ -15,10 +15,10 @@ input wire clk, rst
       assign ForwardB = 10;
 
 //MEM Hazard
-      if (MEMWBRegWrite and (MEMWBRegisterRd != 5'b00000) and not((EXMEMRegWrite and (EXMEMRegisterRd) and (EXMEMRegisterRd != IDEXRegisterRs)) and (MEMWBRegisterRd == IDEXRegisterRs))
+      if (MEMWBRegWrite and (MEMWBRegisterRd != 5'b00000) and not(EXMEMRegWrite and (EXMEMRegisterRd != 5'b00000) and (EXMEMRegisterRd == IDEXRegisterRs)) and (MEMWBRegisterRd == IDEXRegisterRs))
       assign ForwardA = 01;
 
-          if (MEMWBRegWrite and (MEMWBRegisterRd != 5'b00000) and not(EXMEMRegWrite and (EXMEMRegisterRd) and (EXMEMRegisterRd != IDEXRegisterRt)) and (MEMWBRegisterRd == IDEXRegisterRt))
+      if (MEMWBRegWrite and (MEMWBRegisterRd != 5'b00000) and not(EXMEMRegWrite and (EXMEMRegisterRd != 5'b00000) and (EXMEMRegisterRd == IDEXRegisterRt)) and (MEMWBRegisterRd == IDEXRegisterRt))
       assign ForwardB = 01;
 
 endmodule
