@@ -1,10 +1,13 @@
 `timescale 1ns / 1ps
+
 module fetch(
 
 input wire clk, rst, ex_mem_pc_src,
 input wire [31:0] ex_mem_pc,
-output wire [31:0] if_id_instr,
-if_id_npc
+input wire PCWrite,
+input wire IFIDWrite,
+output wire [31:0] if_id_instr, 
+output wire [31:0] if_id_npc
 );
 
 //internal
@@ -23,6 +26,7 @@ mux2to1 m0(
 pc pc0(
 .clk(clk),
 .rst(rst),
+.PCWrite(PCWrite),
 .pc_in(pc_mux),
 .pc_out(pc_out)
 );
@@ -42,6 +46,7 @@ instrMem inMem0(
 ifIdLatch ifIdLatch0(
 .clk(clk),
 .rst(rst),
+.IFIDWrite(IFIDWrite),
 .pc_latch_in(next_pc),
 .instr_in(instr_data),
 .pc_latch_out(if_id_npc),
