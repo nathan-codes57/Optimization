@@ -4,8 +4,8 @@
 module forward_unit (
 
 input wire clk, rst
-      input wire [3:0] ID-EX-RegisterRs,
-      
+      input wire [4:0] ID-EX-RegisterRs, ID-EX-RegisterRt, MEM-WB-RegWrite, EX-MEM-RegisterRd,
+      input wire [1:0] EX-MEM-RegWrite, MEM-WB-RegWrite
 );
 
       if (EX-MEM-RegWrite and (EX-MEM-RegisterRd != 4'b0000) and (EX-MEM-RegisterRd == ID-EX-RegisterRs))
