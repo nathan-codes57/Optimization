@@ -36,6 +36,7 @@ wire [31:0] read_data;
 wire [31:0] mem_alu_result;
 wire [4:0] five_bit_muxout;
 wire [1:0] ForwardA, ForwardB;
+wire [31:0] muxBOutput, muxAOutput;
 
 fetch f1(
 .clk(clk), .rst(rst),
@@ -74,8 +75,8 @@ EXECUTE ex3 (
 .clk(clk),
 .aluop(ALUOp), 
 .npcout(NPC_out), 
-.rdata1(ReadData1_out),
-.rdata2(ReadData2_out),
+.rdata1(muxAOutput),
+.rdata2(muxBOutput),
 .s_extendout(SignExt),
 .instrout_2016(Instr_2016_out),
 .instrout_1511(Instr_1511_out),
@@ -129,6 +130,24 @@ forward_unit op6(
 .MEMWBRegWrite({RegWrite, MEM_WB_memtoreg}), //order may need to be swapped
 .ForwardA(ForwardA),
 .ForwardB(ForwardB)
+//.what it is called in the source file(name in this file)
+);
+
+forwardMuxA op7(
+.ReadData1(ReadData1_out), 
+.WriteData(WriteData),
+.ALU_Result(alu_result),
+.ForwardA(ForwardA),
+.muxAOutput(muxAOutput)
+//.what it is called in the source file(name in this file)
+);
+
+forwardMuxB op8(
+.ReadData2(ReadData2_out), 
+.WriteData(WriteData),
+.ALU_Result(alu_result),
+.ForwardB(ForwardB),
+.muxBOutput(muxBOutput)
 //.what it is called in the source file(name in this file)
 );
 
