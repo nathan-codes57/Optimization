@@ -135,7 +135,7 @@ WB wb5 (
 );
  
 forward_unit op6(
-.IDEXRegisterRs(),
+.IDEXRegisterRs(Instruction[25:21]),
 .IDEXRegisterRt(Instr_2016_out),
 .MEMWBRegisterRd(WriteReg),
 .EXMEMRegisterRd(five_bit_muxout),
