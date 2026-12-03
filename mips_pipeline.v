@@ -37,9 +37,22 @@ wire [31:0] mem_alu_result;
 wire [4:0] five_bit_muxout;
 wire [1:0] ForwardA, ForwardB;
 wire [31:0] muxBOutput, muxAOutput;
+wire [5:0] HazardMuxout;
+wire stall;
+wire PCWrite;
+wire IFIDWrite;
+wire IDEXMemRead;
+wire [4:0] IFIDrt;
+wire [4:0] IFIDrs;
+
+assign IFIDrt = Instruction[20:16];
+assign IFIDrs = Instruction[15:11];
+assign IDEXMemRead = M_out[1];
 
 fetch f1(
 .clk(clk), .rst(rst),
+.PCWrite(PCWrite),
+.IFIDWrite(IFIDWrite),
 .ex_mem_pc_src(ex_mem_pc_src),
 .ex_mem_pc(ex_mem_pc),
 .if_id_instr(Instruction),
@@ -47,7 +60,7 @@ fetch f1(
 );
 
 Decode d2(
-.clk(clk), .rst(rst),
+.clk(clk), .rst(rst), .stall(stall),
 .Instruction(Instruction),
 .WriteReg(WriteReg),//WriteReg
 .WriteData(WriteData),//WriteData
@@ -99,7 +112,7 @@ MEMORY m4 (
 .branch(branch),
 .memread(memread),
 .memwrite(memwrite),
-.zero(ZERO),
+.zero(zero),
 .alu_result(alu_result),
 .rdata2out(rdata2out),
 .five_bit_muxout(five_bit_muxout),
@@ -120,7 +133,7 @@ WB wb5 (
 .writedata(WriteData)//WriteData
 
 );
-
+ 
 forward_unit op6(
 .IDEXRegisterRs(),
 .IDEXRegisterRt(Instr_2016_out),
@@ -149,6 +162,16 @@ forwardMuxB op8(
 .ForwardB(ForwardB),
 .muxBOutput(muxBOutput)
 //.what it is called in the source file(name in this file)
+);
+
+HDU op9(
+.IDEXMemRead(IDEXMemRead),
+.IFIDrt(IFIDrt),
+.IDEXrt(Instr_2016_out),
+.IFIDrs(IFIDrs),
+.hazardmux(stall),
+.PCWrite(PCWrite),
+.IFIDWrite(IFIDWrite)
 );
 
 endmodule
