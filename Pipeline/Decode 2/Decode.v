@@ -2,7 +2,7 @@
 
 module Decode (
 
-input wire clk, rst,
+input wire clk, rst, stall,
 input wire [31:0] Instruction,
 input wire [4:0] WriteReg,
 input wire [31:0] WriteData,
@@ -35,6 +35,7 @@ wire [31:0] NPC;
 wire [31:0] ReadData1;
 wire [31:0] ReadData2;
 wire [31:0] SignExt_out;
+wire [5:0] HazardMuxout;
 
 assign OpCode = Instruction [31:26];
 assign ReadReg1 = Instruction [25:21];
@@ -80,7 +81,7 @@ control c0 (
 
 .clk(clk),
 .rst(rst),
-.opcode(OpCode),
+.opcode(HazardMuxout),
 .wb(WB),
 .mem(M),
 .ex(EX)
@@ -98,6 +99,14 @@ RegFile rf0 (
 .Read1(ReadData1),
 .Read2(ReadData2)
 
+);
+
+HazardMux HM (
+  
+.stall(stall),
+.opcode_in(OpCode),
+.opcode_out(HazardMuxout)
+  
 );
 
 endmodule
