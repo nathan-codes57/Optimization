@@ -1,0 +1,65 @@
+`timescale 1ns / 1ps
+
+module forward_unit_test();
+
+ reg clk;
+ reg MEMWBRegWrite;
+ reg [1:0] EXMEMRegWrite;
+reg [4:0] IDEXRegisterRs, IDEXRegisterRt, MEMWBRegisterRd, EXMEMRegisterRd;
+
+    wire [1:0] ForwardA, ForwardB;
+
+    forward_unit uut (
+        .clk(clk),
+      .IDEXRegisterRs(IDEXRegisterRs), 
+      .IDEXRegisterRt(IDEXRegisterRt), 
+      .MEMWBRegisterRd(MEMWBRegisterRd), 
+      .EXMEMRegisterRd(EXMEMRegisterRd), //Instr 21:25, Instr 20:16, MemWriteReg from Memory & Writeback 4, FiveBitMuxOut from Execute 3
+      .EXMEMRegWrite(EXMEMRegWrite),
+      .MEMWBRegWrite(MEMWBRegWrite), //WB Signals from EX/MEM Latch and MEM/WB Latch
+      .ForwardA(ForwardA), 
+      .ForwardB(ForwardB)
+    );
+    
+    initial begin
+        clk = 0;
+        forever #5 clk = ~clk;
+    end
+
+    initial begin
+        // Initialize inputs so that signal for 10 values is correct
+        EXMEMRegWrite = 2'b11;
+        MEMWBRegWrite = 1'b0;
+        EXMEMRegisterRd = 5'b00001;
+        IDEXRegisterRs = 5'b00001;
+        IDEXRegisterRt = 5'b00010;
+        #15;
+        
+        //Forward A should be 10
+        EXMEMRegisterRd = 5'b00010;
+        #15;
+        
+        // Forward B should be 10
+        EXMEMRegisterRd = 5'b00011;
+        #15;
+        
+        //RegWrite Signal and ExMemRegisterRd should be 0 before next phase
+        EXMEMRegWrite = 2'b00;
+        MEMWBRegWrite = 1'b1;
+        IDEXRegisterRs = 5'b00011;
+        IDEXRegisterRt = 5'b00100;
+        #15; 
+        
+        // Forward A should be 01
+        MEMWBRegisterRd = 5'b00011;
+        #15;
+        
+        //Forward B should be 01
+        MEMWBRegisterRd = 5'b00100;
+        #15;
+        
+
+        $stop;
+    end
+
+endmodule
