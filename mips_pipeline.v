@@ -140,12 +140,11 @@ WB wb5 (
 forwarding op6(
 .wb_ctlout(wb_ctlout), //WB Signals from EX/MEM Latch and MEM/WB Latch
 .MEM_WB_memtoreg(MEM_WB_memtoreg),
-.ReadData1(ReadData1), 
-.ReadData2(ReadData2), 
+.ReadData1(ReadData1_out), 
+.ReadData2(ReadData2_out), 
 .WriteData(WriteData), 
 .ALU_Result(alu_result), 
 .Instruction(Instruction),
-.five_bit_muxout(five_bit_muxout), 
 .five_bit_muxout(WriteReg),
 .muxAOutput(muxAOutput), 
 .muxBOutput(muxBOutput)
