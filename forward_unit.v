@@ -13,25 +13,23 @@ input wire clk,
       always@* begin
       if (EXMEMRegWrite && (EXMEMRegisterRd != 5'b00000) && (EXMEMRegisterRd == IDEXRegisterRs))begin
       assign ForwardA = 2'b10;
-      end
-      
-      if (EXMEMRegWrite && (EXMEMRegisterRd != 5'b00000) && (EXMEMRegisterRd == IDEXRegisterRt)) begin
-      assign ForwardB = 2'b10;
-      end
-      
-      else begin
-      assign ForwardA = 2'b00;
       assign ForwardB = 2'b00;
       end
-
-            
+      
+      else if (EXMEMRegWrite && (EXMEMRegisterRd != 5'b00000) && (EXMEMRegisterRd == IDEXRegisterRt)) begin
+      assign ForwardB = 2'b10;
+      assign ForwardA = 2'b00;
+      end
+         
 //MEM Hazard
-      if (MEMWBRegWrite && (MEMWBRegisterRd != 5'b00000) && ~(EXMEMRegWrite && (EXMEMRegisterRd != 5'b00000) && (EXMEMRegisterRd == IDEXRegisterRs)) && (MEMWBRegisterRd == IDEXRegisterRs)) begin
+      else if (MEMWBRegWrite && (MEMWBRegisterRd != 5'b00000) && ~(EXMEMRegWrite && (EXMEMRegisterRd != 5'b00000) && (EXMEMRegisterRd == IDEXRegisterRs)) && (MEMWBRegisterRd == IDEXRegisterRs)) begin
       assign ForwardA = 2'b01;
+      assign ForwardB = 2'b00;
       end
                   
-      if (MEMWBRegWrite && (MEMWBRegisterRd != 5'b00000) && ~(EXMEMRegWrite && (EXMEMRegisterRd != 5'b00000) && (EXMEMRegisterRd == IDEXRegisterRt)) && (MEMWBRegisterRd == IDEXRegisterRt)) begin
+      else if (MEMWBRegWrite && (MEMWBRegisterRd != 5'b00000) && ~(EXMEMRegWrite && (EXMEMRegisterRd != 5'b00000) && (EXMEMRegisterRd == IDEXRegisterRt)) && (MEMWBRegisterRd == IDEXRegisterRt)) begin
       assign ForwardB = 2'b01;
+      assign ForwardA = 2'b00;
       end
       
       else begin
