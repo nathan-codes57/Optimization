@@ -1,4 +1,5 @@
 `timescale 1ns / 1ps
+
 module forwardMuxB(
     input wire [31:0] ReadData2, WriteData, ALU_Result,
     input wire [1:0] ForwardB,
@@ -6,6 +7,8 @@ module forwardMuxB(
     );
 
 
-assign muxBOutput = ForwardB[1]?(ForwardB[0]?ReadData2:WriteData):(ForwardB[0]?ALU_Result:ReadData2);
+assign muxBOutput = (ForwardB == 2'b10) ? ALU_Result :
+                    (ForwardB == 2'b01) ? WriteData  :
+                                          ReadData2;
     
 endmodule

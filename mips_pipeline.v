@@ -35,7 +35,8 @@ wire MEM_WB_memtoreg;
 wire [31:0] read_data;
 wire [31:0] mem_alu_result;
 wire [4:0] five_bit_muxout;
-wire [31:0] muxAOutput, muxBOutput;
+wire [1:0] ForwardA, ForwardB;
+wire [31:0] muxBOutput, muxAOutput;
 wire [5:0] HazardMuxout;
 wire stall;
 wire PCWrite;
@@ -43,16 +44,16 @@ wire IFIDWrite;
 wire IDEXMemRead;
 wire [4:0] IFIDrt;
 wire [4:0] IFIDrs;
-wire stall;
+wire [31:0] Instruction_IDEX;
 
 assign IFIDrt = Instruction[20:16];
-assign IFIDrs = Instruction[15:11];
+assign IFIDrs = Instruction[25:21];
 assign IDEXMemRead = M_out[1];
 
 fetch f1(
 .clk(clk), .rst(rst),
-.IFIDWrite(IFIDWrite),
 .PCWrite(PCWrite),
+.IFIDWrite(IFIDWrite),
 .ex_mem_pc_src(ex_mem_pc_src),
 .ex_mem_pc(ex_mem_pc),
 .if_id_instr(Instruction),
@@ -76,7 +77,8 @@ Decode d2(
 .ReadData2_out(ReadData2_out),
 .SignExt(SignExt),
 .Instr_2016_out(Instr_2016_out),
-.Instr_1511_out(Instr_1511_out)
+.Instr_1511_out(Instr_1511_out),
+.Instruction_out(Instruction_IDEX)
 );
 
 EXECUTE ex3 (
@@ -87,9 +89,9 @@ EXECUTE ex3 (
 .alusrc(ALUSrc),
 .clk(clk),
 .aluop(ALUOp), 
+.muxBOutput(muxBOutput),
+.muxAOutput(muxAOutput),
 .npcout(NPC_out), 
-.rdata1(ReadData1_out),
-.rdata2(ReadData2_out),
 .s_extendout(SignExt),
 .instrout_2016(Instr_2016_out),
 .instrout_1511(Instr_1511_out),
@@ -101,10 +103,7 @@ EXECUTE ex3 (
 .zero(zero),
 .alu_result(alu_result),
 .rdata2out(rdata2out),
-.five_bit_muxout(five_bit_muxout),
-//.what it is called in the source file(name in this file)
-.muxAOutput(muxAOutput),
-.muxBOutput(muxBOutput)
+.five_bit_muxout(five_bit_muxout)
 
 );
 
@@ -139,13 +138,14 @@ WB wb5 (
  
 forwarding op6(
 .wb_ctlout(wb_ctlout), //WB Signals from EX/MEM Latch and MEM/WB Latch
-.MEM_WB_memtoreg(MEM_WB_memtoreg),
+.MEM_WB_memtoreg(RegWrite),
 .ReadData1(ReadData1_out), 
 .ReadData2(ReadData2_out), 
 .WriteData(WriteData), 
 .ALU_Result(alu_result), 
-.Instruction(Instruction),
-.five_bit_muxout(WriteReg),
+.Instruction(Instruction_IDEX),
+.five_bit_muxout(five_bit_muxout),
+.WriteReg(WriteReg),
 .muxAOutput(muxAOutput), 
 .muxBOutput(muxBOutput)
 );
