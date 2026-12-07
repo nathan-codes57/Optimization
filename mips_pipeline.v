@@ -35,8 +35,7 @@ wire MEM_WB_memtoreg;
 wire [31:0] read_data;
 wire [31:0] mem_alu_result;
 wire [4:0] five_bit_muxout;
-wire [1:0] ForwardA, ForwardB;
-wire [31:0] muxBOutput, muxAOutput;
+wire [31:0] muxAOutput, muxBOutput;
 wire [5:0] HazardMuxout;
 wire stall;
 wire PCWrite;
@@ -44,6 +43,7 @@ wire IFIDWrite;
 wire IDEXMemRead;
 wire [4:0] IFIDrt;
 wire [4:0] IFIDrs;
+wire stall;
 
 assign IFIDrt = Instruction[20:16];
 assign IFIDrs = Instruction[15:11];
@@ -51,8 +51,8 @@ assign IDEXMemRead = M_out[1];
 
 fetch f1(
 .clk(clk), .rst(rst),
-.PCWrite(PCWrite),
 .IFIDWrite(IFIDWrite),
+.PCWrite(PCWrite),
 .ex_mem_pc_src(ex_mem_pc_src),
 .ex_mem_pc(ex_mem_pc),
 .if_id_instr(Instruction),
@@ -88,8 +88,8 @@ EXECUTE ex3 (
 .clk(clk),
 .aluop(ALUOp), 
 .npcout(NPC_out), 
-.rdata1(muxAOutput),
-.rdata2(muxBOutput),
+.rdata1(ReadData1_out),
+.rdata2(ReadData2_out),
 .s_extendout(SignExt),
 .instrout_2016(Instr_2016_out),
 .instrout_1511(Instr_1511_out),
@@ -101,7 +101,10 @@ EXECUTE ex3 (
 .zero(zero),
 .alu_result(alu_result),
 .rdata2out(rdata2out),
-.five_bit_muxout(five_bit_muxout)
+.five_bit_muxout(five_bit_muxout),
+.WriteData(WriteData),
+.muxAOutput(muxAOutput),
+.muxBOutput(muxBOutput)
 
 );
 
@@ -134,34 +137,18 @@ WB wb5 (
 
 );
  
-forward_unit op6(
-.IDEXRegisterRs(Instruction[25:21]),
-.IDEXRegisterRt(Instr_2016_out),
-.MEMWBRegisterRd(WriteReg),
-.EXMEMRegisterRd(five_bit_muxout),
-.EXMEMRegWrite(wb_ctlout),
-.MEMWBRegWrite({RegWrite, MEM_WB_memtoreg}), //order may need to be swapped
-.ForwardA(ForwardA),
-.ForwardB(ForwardB)
-//.what it is called in the source file(name in this file)
-);
-
-forwardMuxA op7(
-.ReadData1(ReadData1_out), 
-.WriteData(WriteData),
-.ALU_Result(alu_result),
-.ForwardA(ForwardA),
-.muxAOutput(muxAOutput)
-//.what it is called in the source file(name in this file)
-);
-
-forwardMuxB op8(
-.ReadData2(ReadData2_out), 
-.WriteData(WriteData),
-.ALU_Result(alu_result),
-.ForwardB(ForwardB),
+forwarding op6(
+.wb_ctlout(wb_ctlout), //WB Signals from EX/MEM Latch and MEM/WB Latch
+.MEM_WB_memtoreg(MEM_WB_memtoreg),
+.ReadData1(ReadData1), 
+.ReadData2(ReadData2), 
+.WriteData(WriteData), 
+.ALU_Result(alu_result), 
+.Instruction(Instruction),
+.five_bit_muxout(five_bit_muxout), 
+.five_bit_muxout(WriteReg),
+.muxAOutput(muxAOutput), 
 .muxBOutput(muxBOutput)
-//.what it is called in the source file(name in this file)
 );
 
 HDU op9(
