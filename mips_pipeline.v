@@ -102,7 +102,7 @@ EXECUTE ex3 (
 .alu_result(alu_result),
 .rdata2out(rdata2out),
 .five_bit_muxout(five_bit_muxout),
-.WriteData(WriteData),
+//.what it is called in the source file(name in this file)
 .muxAOutput(muxAOutput),
 .muxBOutput(muxBOutput)
 
