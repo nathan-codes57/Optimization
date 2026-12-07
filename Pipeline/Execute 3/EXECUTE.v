@@ -8,8 +8,8 @@ input wire [1:0] wb_ctl,  //11 inputs, based off of outputs of ID/EX latch (Lab 
 input wire [2:0] m_ctl,
 input wire regdst, alusrc, clk,
 input wire [1:0] aluop, 
-input wire [31:0] npcout, rdata1, rdata2, s_extendout,
-input wire [4:0] instrout_2016, instrout_1511,
+input wire [31:0] npcout, rdata1, rdata2, s_extendout, muxAOutput, muxBOutput,
+input wire [4:0] instrout_2016, instrout_1511, 
 output wire [1:0] wb_ctlout, //9 total outputs from EX/MEM latch
 output wire branch, memread, memwrite,
 output wire [31:0] EX_MEM_NPC,
@@ -39,7 +39,7 @@ alu_control alu_control3(
 .select(control)
 );
 alu alu3(
-.a(rdata1),
+.a(muxAOutput),
 .b(b), // b <= output of top_mux
 .control(control),
 .result(aluout),
@@ -48,7 +48,7 @@ alu alu3(
 top_mux top_mux3(
 .y(b), // output of mux is 32 bit "b" wire
 .a(s_extendout), 
-.b(rdata2), // input a = 1'b1, b = 1'b0
+.b(muxAOutput), // input a = 1'b1, b = 1'b0
 .alusrc(alusrc)
 );
 ex_mem ex_mem3(
