@@ -18,7 +18,8 @@ output wire [31:0] ReadData1_out,
 output wire [31:0] ReadData2_out,
 output wire [31:0] SignExt,
 output wire [4:0] Instr_2016_out,
-output wire [4:0] Instr_1511_out
+output wire [4:0] Instr_1511_out,
+output wire [31:0] Instruction_out
 
 );
 
@@ -28,6 +29,7 @@ wire [4:0] ReadReg2;
 wire [15:0] SignExt_in;
 wire [4:0] Instr_2016_in;
 wire [4:0] Instr_1511_in;
+wire [31:0] Instruction_in;
 wire [1:0] WB;
 wire [2:0] M;
 wire [3:0] EX;
@@ -43,6 +45,7 @@ assign ReadReg2 = Instruction [20:16];
 assign SignExt_in = Instruction[15:0];
 assign Instr_2016_in = Instruction [20:16];
 assign Instr_1511_in = Instruction [15:11];
+assign Instr_2521_in = Instruction [25:21];
 
 signExtend se0 (
 
@@ -63,6 +66,7 @@ IDEXLatch IDEX(
 .SignExtend_in(SignExt_out),
 .Instr_2016_in(Instr_2016_in),
 .Instr_1511_in(Instr_1511_in),
+.Instruction_in(Instruction),
 .WB_out(WB_out),
 .M_out(M_out),
 .ALUOp(ALUOp),
@@ -73,7 +77,8 @@ IDEXLatch IDEX(
 .ReadData2(ReadData2_out),
 .SignExtend(SignExt),
 .Instr_2016(Instr_2016_out),
-.Instr_1511(Instr_1511_out)
+.Instr_1511(Instr_1511_out),
+.Instruction_out(Instruction_out)
 
 );
 
@@ -102,11 +107,9 @@ RegFile rf0 (
 );
 
 HazardMux HM (
-  
 .stall(stall),
 .opcode_in(OpCode),
 .opcode_out(HazardMuxout)
-  
 );
 
 endmodule
