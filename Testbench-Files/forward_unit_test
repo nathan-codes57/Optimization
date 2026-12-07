@@ -31,16 +31,16 @@ reg [4:0] IDEXRegisterRs, IDEXRegisterRt, MEMWBRegisterRd, EXMEMRegisterRd;
         EXMEMRegWrite = 2'b11;
         MEMWBRegWrite = 1'b0;
         EXMEMRegisterRd = 5'b00001;
-        IDEXRegisterRs = 5'b00001;
+        IDEXRegisterRs = 5'b00001; //Forward A should be 10
         IDEXRegisterRt = 5'b00010;
         #15;
         
         //Forward A should be 10
-        EXMEMRegisterRd = 5'b00010;
-        #15;
+        //EXMEMRegisterRd = 5'b00010;
+        //#15;
         
         // Forward B should be 10
-        EXMEMRegisterRd = 5'b00011;
+        EXMEMRegisterRd = 5'b00010;
         #15;
         
         //RegWrite Signal and ExMemRegisterRd should be 0 before next phase
