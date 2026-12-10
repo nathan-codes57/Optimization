@@ -6,31 +6,32 @@ verified.
 -->
 ## Design Scope and Assumptions
 - **In scope:** A forwarding unit to make instruction cycles run faster
-- **Out of scope:** Fetch, Decode, Execute, Memory and Writeback
-- **Assumptions:** [Clock frequency, reset behavior, data width, memory model, or
-other assumptions]
-- **Limitations:** [Known limitations or simplified behaviors]
+- **Out of scope:** Any other optimization than forwarding and hazard detection units
+- **Assumptions:** 32 bit data bus, conditions are ideal
+- **Limitations:** Instruction memory limited to 256, registers limited to 32, data memory limited to 256.
 ## Requirements
 | Requirement | Description | Verification Method |
 |---|---|---|
-| REQ-01 | [The design shall ...] | [Test case, waveform, calculation, or
-inspection] |
-| REQ-02 | [The design shall ...] | [Test case, waveform, calculation, or
-inspection] |
-| REQ-03 | [The design shall ...] | [Test case, waveform, calculation, or
-inspection] |
-## Architecture
-### Timing or Behavioral Summary
-Save diagrams in the repository's `images/` folder. Use relative paths so they
-display on GitHub.
-![Timing Diagram](images/[timing-diagram-filename].png)
-## Implementation
+| Forwarding Unit | Sends signals to forward muxes based on hazard presence | Test case, waveform, inspection |
+| Forward Mux A | Takes signals from the forwarding unit and decides signal a into the ALU | Test case, waveform, inspection |
+| Forward Mux B | Takes signals from the forwarding unit and decides signal b into the ALU | Test case, waveform, inspection |
+| Hazard Detection Unit | Detects the use of a lw result immediately after load | Test case, waveform, inspection |
+| Stall Mux | Takes signals from the hazard detection unit and flushes the control signals | Test case, waveform, inspection |
+
 ### Source Code
 | File | Description |
 |---|---|
-| [`[module].v`](LINK_TO_IMPLEMENTATION_CODE) | [Primary implementation module] |
-| [`[component].v`](LINK_TO_COMPONENT_CODE) | [Supporting component] |
-| [`[testbench].v`](LINK_TO_TESTBENCH_CODE) | [Verification testbench] |
+| [`forwarding.v`](LINK_TO_IMPLEMENTATION_CODE) | Source code for forwarding module |
+| [`forwardMuxA.v`](LINK_TO_COMPONENT_CODE) | Source code for forward mux A |
+| [`forwardMuxB.v`](LINK_TO_TESTBENCH_CODE) | Source code for forward mux B |
+| [`forward_unit.v`](LINK_TO_TESTBENCH_CODE) | Source code for forward unit |
+| [`HDU.v`](LINK_TO_TESTBENCH_CODE) | Source code for hazard detection unit |
+| [`HazardMux.v`](LINK_TO_TESTBENCH_CODE) | Source code for hazard mux |
+| [`HDUTest_instr.mem`](LINK_TO_TESTBENCH_CODE) | HDU test instruction memory |
+| [`instr.mem`](LINK_TO_TESTBENCH_CODE) | Optimization test instruction memory |
+| [`mips_pipeline.v`](LINK_TO_TESTBENCH_CODE) | Source code for full mips pipeline |
+| [`data.mem`](LINK_TO_TESTBENCH_CODE) | Data memory |
+
 ### Implementation Notes
 - [Explain one important design decision.]
 - [Identify any parameterization, reusable module, or interface convention.]
